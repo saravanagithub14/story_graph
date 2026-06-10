@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}AI Chat Assistant{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="glass-card p-4" style="height: 70vh; display: flex; flex-direction: column;">
+            <div id="chatBox" class="flex-grow-1 overflow-auto mb-3 p-3" style="background: rgba(0,0,0,0.2); border-radius: 10px;">
+                <div class="text-muted text-center mt-3">Ask me anything about the uploaded story! (RAG feature placeholder)</div>
+            </div>
+            <div class="input-group">
+                <input type="text" class="form-control bg-transparent text-white" placeholder="Who is related to..." style="border-color: var(--glass-border);">
+                <button class="btn btn-primary premium-btn" type="button"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

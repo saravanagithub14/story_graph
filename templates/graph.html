@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Relationship Graph{% endblock %}
+
+{% block head %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.26.0/cytoscape.min.js"></script>
+<style>
+    #cy {
+        width: 100%;
+        height: 70vh;
+        background: var(--glass-bg);
+        border-radius: 16px;
+        border: 1px solid var(--glass-border);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="glass-card p-3 mb-4">
+            <p class="mb-0 text-muted">
+                <i class="fas fa-info-circle me-2"></i> 
+                <strong>Color Legend:</strong> <span class="badge bg-success">Family</span> <span class="badge bg-primary">Social</span> <span class="badge bg-danger">Conflict</span> <span class="badge bg-warning text-dark">Romantic</span> <span class="badge bg-secondary">Other</span>
+            </p>
+        </div>
+        <div id="cy"></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener("DOMContentLoaded", async function() {
+        try {
+            const response = await fetch('/api/graph-data');
+            const elements = await response.json();
+            
+            var cy = cytoscape({
+                container: document.getElementById('cy'),
+                elements: elements,
+                style: [
+                    {
+                        selector: 'node',
+                        style: {
+                            'background-color': 'var(--primary-color)',
+                            'label': 'data(label)',
+                            'color': '#fff',
+                            'text-valign': 'center',
+                            'text-halign': 'center',
+                            'font-size': '12px',
+                            'width': '60px',
+                            'height': '60px',
+                            'text-outline-color': 'var(--bg-dark)',
+                            'text-outline-width': 2
+                        }
+                    },
+                    {
+                        selector: 'edge',
+                        style: {
+                            'width': 2,
+                            'line-color': '#cbd5e1',
+                            'target-arrow-color': '#cbd5e1',
+                            'target-arrow-shape': 'triangle',
+                            'curve-style': 'bezier',
+                            'label': 'data(label)',
+                            'font-size': '10px',
+                            'color': '#fff',
+                            'text-outline-color': '#0f172a',
+                            'text-outline-width': 2
+                        }
+                    },
+                    // Relationship Colors
+                    {
+                        selector: 'edge[label *= "Family"], edge[label *= "Son"], edge[label *= "Daughter"], edge[label *= "Father"], edge[label *= "Mother"], edge[label *= "Brother"], edge[label *= "Sister"]',
+                        style: { 'line-color': '#10b981', 'target-arrow-color': '#10b981' }
+                    },
+                    {
+                        selector: 'edge[label *= "Enemy"], edge[label *= "Rival"], edge[label *= "Conflict"]',
+                        style: { 'line-color': '#ef4444', 'target-arrow-color': '#ef4444' }
+                    },
+                    {
+                        selector: 'edge[label *= "Friend"], edge[label *= "Ally"]',
+                        style: { 'line-color': '#3b82f6', 'target-arrow-color': '#3b82f6' }
+                    },
+                    {
+                        selector: 'edge[label *= "Wife"], edge[label *= "Husband"], edge[label *= "Lover"]',
+                        style: { 'line-color': '#f59e0b', 'target-arrow-color': '#f59e0b' }
+                    }
+                ],
+                layout: {
+                    name: 'cose',
+                    padding: 30,
+                    nodeRepulsion: 4000,
+                    idealEdgeLength: 100
+                }
+            });
+            
+            cy.on('tap', 'node', function(evt){
+                var node = evt.target;
+                alert('Aliases: ' + (node.data('aliases') || []).join(', ') + '\nDesc: ' + (node.data('description') || 'None'));
+            });
+        } catch(e) {
+            console.error("Could not load graph data.");
+        }
+    });
+</script>
+{% endblock %}

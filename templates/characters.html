@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Characters{% endblock %}
+
+{% block content %}
+<div class="row" id="characterCards">
+    <div class="col-12 text-center text-muted py-5" id="loadingChars">
+        <i class="fas fa-spinner fa-spin fs-2"></i>
+        <p class="mt-2">Loading characters...</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener("DOMContentLoaded", async function() {
+        try {
+            const response = await fetch('/api/characters');
+            const characters = await response.json();
+            
+            const container = document.getElementById('characterCards');
+            container.innerHTML = '';
+            
+            if(characters.length === 0) {
+                container.innerHTML = '<div class="col-12 text-center text-muted">No characters extracted yet. Please upload a PDF.</div>';
+                return;
+            }
+            
+            characters.forEach(char => {
+                const card = `
+                <div class="col-md-4 mb-4">
+                    <div class="glass-card p-4 h-100">
+                        <h4 class="primary-text fw-bold mb-2">${char.name}</h4>
+                        <p class="text-muted small mb-3"><i class="fas fa-tags me-1"></i> Aliases: ${char.aliases ? char.aliases.join(', ') : 'None'}</p>
+                        <p class="mb-0">${char.description || 'No description available.'}</p>
+                    </div>
+                </div>
+                `;
+                container.innerHTML += card;
+            });
+            
+        } catch(e) {
+            document.getElementById('loadingChars').innerHTML = 'Error loading characters.';
+        }
+    });
+</script>
+{% endblock %}
